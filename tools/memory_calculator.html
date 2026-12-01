@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 显存 / 算力 / KV 计算器</title>
+<style>
+  :root{
+    --ink:#1a202c; --muted:#5a6779; --line:#dfe5ec; --bg:#f5f7fa; --card:#fff;
+    --blue:#2b6cb0; --blue-l:#eaf2fb; --green:#2f855a; --green-l:#eaf7ef;
+    --orange:#c05621; --orange-l:#fff4e8; --red:#c53030; --red-l:#fff0f0;
+    --purple:#6b46c1; --purple-l:#f4eefe;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  header{background:linear-gradient(135deg,#1a365d,#2b6cb0);color:#fff;padding:26px 28px 22px}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header p{margin:8px 0 0;color:#cfe0f5;font-size:13px}
+  main{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h2{margin:0 0 12px;font-size:15px;color:var(--ink)}
+  .card h3{margin:16px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+  label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:12.5px;color:var(--muted)}
+  label span{flex:1}
+  input,select{width:118px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;
+    font:inherit;font-size:12.5px;color:var(--ink);background:#fff}
+  input:focus,select:focus{outline:2px solid #bcd6f2;border-color:var(--blue)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .preset{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .preset button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;
+    font-size:12px;color:var(--muted);cursor:pointer}
+  .preset button:hover{border-color:var(--blue);color:var(--blue)}
+  .banner{border-radius:10px;padding:12px 16px;font-size:14px;font-weight:600;margin-bottom:14px}
+  .banner.ok{background:var(--green-l);border:1px solid #b7e0c6;color:var(--green)}
+  .banner.bad{background:var(--red-l);border:1px solid #f2c1c1;color:var(--red)}
+  .banner small{display:block;font-weight:400;margin-top:4px;font-size:12px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .metric{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe}
+  .metric .k{font-size:11.5px;color:var(--muted)}
+  .metric .v{font-size:19px;font-weight:700;margin-top:2px}
+  .metric .s{font-size:11px;color:var(--muted);margin-top:2px}
+  .bar{height:22px;border-radius:6px;overflow:hidden;display:flex;background:#edf1f6;margin:14px 0 6px}
+  .bar div{height:100%;font-size:10px;color:#fff;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .badge{border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;border:1px solid}
+  .badge.off{opacity:.35}
+  .b-mem{background:var(--purple-l);border-color:#d6c6f5;color:var(--purple)}
+  .b-bw{background:var(--orange-l);border-color:#f7d3b3;color:var(--orange)}
+  .b-comp{background:var(--blue-l);border-color:#bcd6f2;color:var(--blue)}
+  .explain{font-size:12.5px;color:var(--muted);margin:0;padding-left:18px}
+  .explain li{margin:5px 0}
+  code{background:#f1f4f8;border-radius:4px;padding:1px 5px;font-size:12px;color:#2d3748}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .hint{font-size:11.5px;color:#8a97a8;margin-top:8px}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:#8a97a8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LLM 显存 / 算力 / KV 计算器</h1>
+  <p>单文件、零依赖、离线可用。输入模型规格，直接算清三本账：权重 · 激活 · KV，并判断瓶颈在显存、带宽还是算力。</p>
+</header>
+
+<main class="grid">
+  <section class="card">
+    <h2>模型与运行配置</h2>
+    <div class="preset">
+      <button data-preset="qwen3-0.6b">Qwen3-0.6B</button>
+      <button data-preset="qwen3-8b">Qwen3-8B</button>
+      <button data-preset="llama-70b">70B 级</button>
+    </div>
+
+    <label><span>运行模式</span>
+      <select id="mode"><option value="infer">推理</option><option value="train">训练</option></select></label>
+    <label><span>权重精度</span>
+      <select id="precision">
+        <option value="bf16">bf16 (2 B)</option><option value="fp16">fp16 (2 B)</option>
+        <option value="fp8">fp8 (1 B)</option><option value="int8">int8 (1 B)</option>
+        <option value="int4">int4 (0.516 B)</option>
+      </select></label>
+    <label><span>KV 精度</span>
+      <select id="kvPrecision"><option value="bf16">bf16 (2 B)</option><option value="fp8">fp8 (1 B)</option></select></label>
+
+    <h3>结构超参</h3>
+    <div class="row2">
+      <label><span>层数 L</span><input id="layers" type="number" value="36"></label>
+      <label><span>隐藏维度 d</span><input id="d" type="number" value="4096"></label>
+      <label><span>Q 头数</span><input id="heads" type="number" value="32"></label>
+      <label><span>KV 头数</span><input id="kvHeads" type="number" value="8"></label>
+      <label><span>单头维度</span><input id="headDim" type="number" value="128"></label>
+      <label><span>FFN 维度</span><input id="dff" type="number" value="12288"></label>
+      <label><span>词表大小</span><input id="vocab" type="number" value="151936"></label>
+      <label><span>权重共享</span>
+        <select id="tie"><option value="1">是（tie）</option><option value="0">否</option></select></label>
+    </div>
+
+    <h3>序列与并行</h3>
+    <div class="row2">
+      <label><span>序列长度 T</span><input id="seq" type="number" value="4096"></label>
+      <label><span>Batch / 并发</span><input id="batch" type="number" value="1"></label>
+      <label><span>生成 Token 数</span><input id="genTokens" type="number" value="256"></label>
+      <label><span>TP</span><input id="tp" type="number" value="1"></label>
+      <label><span>PP</span><input id="pp" type="number" value="1"></label>
+      <label><span>DP</span><input id="dp" type="number" value="1"></label>
+      <label><span>ZeRO</span>
+        <select id="zero"><option value="0">0</option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option></select></label>
+      <label><span>激活重算（仅训练）</span>
+        <select id="ckpt"><option value="0">关闭</option><option value="1">开启</option></select></label>
+    </div>
+
+    <h3>硬件</h3>
+    <label><span>显卡</span>
+      <select id="gpu">
+        <option value="rtx5090">RTX 5090 · 32 GB</option>
+        <option value="rtx4090">RTX 4090 · 24 GB</option>
+        <option value="a100">A100 · 80 GB</option>
+        <option value="h100">H100 · 80 GB</option>
+        <option value="custom">自定义</option>
+      </select></label>
+    <div class="row2">
+      <label><span>单卡显存 GB</span><input id="vram" type="number" value="32"></label>
+      <label><span>峰值 TFLOPS</span><input id="peak" type="number" value="209.5"></label>
+      <label><span>带宽 GB/s</span><input id="bw" type="number" value="1792"></label>
+      <label><span>MFU</span><input id="mfu" type="number" value="0.35" step="0.05"></label>
+    </div>
+    <p class="hint">口径：1 GB = 1e9 B；显存可用按标称 90% 计。推理激活 = 2·B·T·d；训练激活 = 34·B·T·L·d（开启重算 ×0.35）；训练静态 = 16 B/参数。</p>
+  </section>
+
+  <section>
+    <div id="banner" class="banner ok"></div>
+
+    <div class="card">
+      <h2>显存账（每卡）</h2>
+      <div class="cards" id="metrics"></div>
+      <div class="bar" id="bar"></div>
+      <div class="legend" id="legend"></div>
+      <div class="badges" id="badges"></div>
+      <p class="hint" id="capacityLine"></p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>当前模式的假设</h2>
+      <ul class="explain" id="assumptions"></ul>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>瓶颈判定与解释</h2>
+      <ul class="explain" id="explain"></ul>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>性能账</h2>
+      <table id="perf"><thead><tr><th>指标</th><th>数值</th><th>说明</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>公式（与上方数字一一对应）</h2>
+      <ul class="explain">
+        <li>参数量：<code>N = V·d(embed) + L·(4d² + 3·d·d_ff + 2d)</code>，GQA 时 K/V 投影按 <code>n_kv</code> 缩放。</li>
+        <li>KV / Token：<code>2 · L · n_kv · d_h · bytes</code>；单请求 <code>× T</code>，总并发 <code>× batch</code>，TP 下按 KV 头切分。</li>
+        <li>训练静态：<code>N · (2 + 2 + 4 + 8)</code> B；ZeRO-1/2/3 分别切优化器 / 梯度 / 参数。</li>
+        <li>训练激活：<code>34 · B · T · L · d</code> B（selective 重算口径），重算再 ×0.35；logits 另算 <code>2·B·T·V·bytes</code>。</li>
+        <li>Roofline：<code>AI = FLOPs / Bytes</code>，<code>I* = 峰值算力 / 带宽</code>；AI &lt; I* 为带宽受限。</li>
+        <li>延迟下界：<code>max(FLOPs / (峰值·MFU), Bytes / 带宽)</code>。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  离线单文件工具 · 所有数字由本页内联 JavaScript 计算，无网络请求 · 结果用于容量规划，不替代实测峰值。
+</footer>
+
+<script>
+/* ===== CALC-CORE-BEGIN ===== */
+const GB = 1e9;
+
+const WEIGHT_BYTES = { bf16: 2, fp16: 2, fp8: 1, int8: 1, int4: 0.5 + 0.015625 };
+
+function compute(cfg) {
+  const L = +cfg.layers, d = +cfg.d, nh = +cfg.heads, nkv = +cfg.kvHeads;
+  const dh = +cfg.headDim, dff = +cfg.dff, V = +cfg.vocab;
+  const T = +cfg.seq, B = +cfg.batch, gen = +cfg.genTokens;
+  const tp = Math.max(1, +cfg.tp), pp = Math.max(1, +cfg.pp), dp = Math.max(1, +cfg.dp);
+  const zero = +cfg.zero || 0;
+  const wb = WEIGHT_BYTES[cfg.precision] || 2;
+  const kvb = cfg.kvPrecision === "fp8" ? 1 : 2;
+  const ab = cfg.precision === "fp32" ? 4 : 2;
+  const tie = String(cfg.tie) === "1";
+  const train = cfg.mode === "train";
+
+  // ---- 参数 ----
+  const q = d * dh * nh, kvp = d * dh * nkv, o = dh * nh * d;
+  const attn = L * (q + 2 * kvp + o);
+  const ffn = L * 3 * d * dff;
+  const norm = 2 * L * d + d;
+  const embed = V * d;
+  const lmHead = tie ? 0 : V * d;
+  const N = attn + ffn + norm + embed + lmHead;
+
+  // ---- 权重（TP/PP 切分） ----
+  const weights = N * wb / GB / tp / pp;
+
+  // ---- KV（推理） ----
+  const kvPerToken = 2 * L * nkv * dh * kvb;               // bytes
+  const kvPerReq = kvPerToken * T;                          // bytes
+  const kv = train ? 0 : kvPerReq * B / GB / tp;
+
+  // ---- 激活 ----
+  let act, logits = 0, grads = 0, opt = 0, master = 0;
+  if (train) {
+    act = 34 * B * T * L * d * (ab / 2) / GB;
+    if (String(cfg.ckpt) === "1") act *= 0.35;
+    logits = 2 * B * T * V * ab / GB;
+    const gb = cfg.gradDtype === "fp32" ? 4 : 2;
+    grads = N * gb / GB / tp / pp / (zero >= 2 ? dp : 1);
+    const oB = cfg.optim === "sgd" ? 0 : (cfg.optim === "adamw8bit" ? 2 : 8);
+    opt = N * oB / GB / tp / pp / (zero >= 1 ? dp : 1);
+    master = N * 4 / GB / tp / pp / (zero >= 3 ? dp : 1);
+    if (cfg.optim === "sgd") master = 0;
+  } else {
+    // 推理逐层执行，激活缓冲可复用：2 个 [B,T,d] 工作区，不乘 L
+    act = 2 * B * T * d * ab / GB;
+  }
+
+  const staticMem = weights + grads + opt + master;
+  const wsRate = train ? 0.15 : 0.08;
+  const ws = wsRate * (staticMem + act + logits);
+  const total = staticMem + act + logits + kv + ws;
+
+  // ---- 容量 ----
+  const capacity = +cfg.vram * 0.9;
+  const fits = total <= capacity;
+  const headroom = capacity - total;
+  const kvRoom = Math.max(0, capacity - staticMem - act - logits - ws);
+  const maxReqTotal = train ? null : Math.floor(kvRoom * GB / Math.max(kvPerReq / tp, 1));
+  const maxReq = train ? null : Math.max(0, maxReqTotal - B);
+
+  // ---- 算力 / 带宽 ----
+  const peak = +cfg.peak, bw = +cfg.bw, mfu = +cfg.mfu || 0.35;
+  const iStar = peak * 1e12 / (bw * 1e9);
+
+  const flopsPrefill = 2 * N * T * B + 4 * L * d * T * T * B;
+  const bytesPrefill = N * wb + kvPerToken * T * B + 0;
+  const tPrefill = Math.max(flopsPrefill / (peak * 1e12 * mfu),
+                            bytesPrefill / (bw * 1e9));
+  const ctx = T + Math.max(0, gen - 1);
+  const flopsDecode = 2 * N * B + 4 * L * d * ctx * B;
+  const bytesDecode = N * wb + kvPerToken * ctx * B;
+  const tDecode = Math.max(flopsDecode / (peak * 1e12 * mfu),
+                           bytesDecode / (bw * 1e9));
+
+  const aiPrefill = flopsPrefill / bytesPrefill;
+  const aiDecode = flopsDecode / bytesDecode;
+  const tDecodeCompute = flopsDecode / (peak * 1e12 * mfu);
+  const tDecodeBytes = bytesDecode / (bw * 1e9);
+  const memBound = tDecodeBytes > tDecodeCompute;
+  const bottleneck = !fits ? "显存" : (memBound ? "带宽" : "算力");
+
+  const throughput = tDecode > 0 ? B / tDecode : 0;              // tokens/s（decode 阶段）
+  const e2e = tPrefill + Math.max(0, gen - 1) * tDecode;
+
+  // ---- 解释 ----
+  const fmt = (x) => x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+  const explain = [];
+  explain.push(`参数量 N ≈ ${(N / 1e9).toFixed(3)} B：Attention ${(attn / 1e9).toFixed(3)} B、FFN ${(ffn / 1e9).toFixed(3)} B、词嵌入 ${(embed / 1e9).toFixed(3)} B。每层约 12d²，FFN 占大头。`);
+  explain.push(`权重按 ${cfg.precision} 存：${(N * wb / GB).toFixed(2)} GB；TP=${tp}、PP=${pp} 切分后每卡 ${weights.toFixed(2)} GB。`);
+  if (train) {
+    explain.push(`训练静态 = 权重 + 梯度 + fp32 master + Adam m/v ≈ 16 B/参数；ZeRO-${zero} 与 DP=${dp} 再切分，每卡 ${staticMem.toFixed(2)} GB。`);
+    explain.push(`激活按 34·B·T·L·d 估：${act.toFixed(2)} GB${String(cfg.ckpt) === "1" ? "（已按重算 ×0.35）" : "（全存）"}；logits ${logits.toFixed(2)} GB。`);
+  } else {
+    explain.push(`KV 每 Token = 2·L·n_kv·d_h·bytes = ${fmt(kvPerToken / 1e6)} MB；${B} 路并发 × ${T} Token，每卡 ${kv.toFixed(2)} GB（TP 按 KV 头切）。`);
+    explain.push(`推理激活只保留少量 T×d 缓冲，约 ${act.toFixed(2)} GB；长上下文时 KV 才是主项。`);
+  }
+  explain.push(`总显存 ${total.toFixed(2)} GB / 可用 ${capacity.toFixed(2)} GB（标称 × 0.9），${fits ? `余 ${headroom.toFixed(2)} GB` : `超 ${(-headroom).toFixed(2)} GB`}。`);
+  explain.push(`prefill 的 AI = ${fmt(aiPrefill)} FLOP/B，decode 的 AI = ${fmt(aiDecode)} FLOP/B；这张卡的 I* = ${fmt(iStar)} FLOP/B。${bottleneck === "带宽" ? "decode 落在 I* 左侧，加 batch 只能抬吞吐、不能把它变成算力受限。" : bottleneck === "算力" ? "工作点在 I* 右侧，提升 MFU / 换更高峰值才有效。" : "显存先放不下，先解决容量再谈带宽与算力。"}`);
+  if (!train) {
+    explain.push(`按此配置还能再开约 ${maxReq} 路同长度并发（KV 每请求 ${(kvPerReq / tp / GB).toFixed(3)} GB）。`);
+  }
+
+  return {
+    params: N, weights, kv, kvPerToken, kvPerReq, act, logits, grads, opt, master,
+    staticMem, ws, total, capacity, fits, headroom, maxReq,
+    flopsPrefill, bytesPrefill, tPrefill, flopsDecode, bytesDecode, tDecode,
+    aiPrefill, aiDecode, iStar, bottleneck, throughput, e2e, explain
+  };
+}
+if (typeof module !== "undefined") { module.exports = { compute }; }
+/* ===== CALC-CORE-END ===== */
+
+/* ---------------- UI ---------------- */
+const PRESETS = {
+  "qwen3-0.6b": { layers: 28, d: 1024, heads: 16, kvHeads: 8, headDim: 128, dff: 3072, vocab: 151936, tie: "1" },
+  "qwen3-8b":   { layers: 36, d: 4096, heads: 32, kvHeads: 8, headDim: 128, dff: 12288, vocab: 151936, tie: "0" },
+  "llama-70b":  { layers: 80, d: 8192, heads: 64, kvHeads: 8, headDim: 128, dff: 28672, vocab: 128000, tie: "0" }
+};
+const GPUS = {
+  rtx5090: { vram: 32, peak: 209.5, bw: 1792 },
+  rtx4090: { vram: 24, peak: 165, bw: 1000 },
+  a100:    { vram: 80, peak: 312, bw: 2000 },
+  h100:    { vram: 80, peak: 989, bw: 3350 }
+};
+const $ = (id) => document.getElementById(id);
+const IDS = ["mode","precision","kvPrecision","layers","d","heads","kvHeads","headDim","dff",
+  "vocab","tie","seq","batch","genTokens","tp","pp","dp","zero","ckpt","gpu","vram","peak","bw","mfu"];
+
+function readCfg() {
+  const cfg = {};
+  IDS.forEach((id) => { cfg[id] = $(id).value; });
+  cfg.gradDtype = "bf16"; cfg.optim = "adamw"; cfg.flash = true;
+  return cfg;
+}
+
+function fmtGB(x) { return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2); }
+
+function render() {
+  const cfg = readCfg();
+  const r = compute(cfg);
+
+  const b = $("banner");
+  b.className = "banner " + (r.fits ? "ok" : "bad");
+  b.innerHTML = (r.fits ? "✓ 放得下" : "✗ 放不下") +
+    `　每卡 ${r.total.toFixed(2)} GB / 可用 ${r.capacity.toFixed(2)} GB` +
+    `<small>${r.fits ? `剩余 ${r.headroom.toFixed(2)} GB，可继续加并发或上下文` : `还差 ${(-r.headroom).toFixed(2)} GB：先降精度、加 TP/PP，或换更大显存`}</small>`;
+
+  const metrics = [
+    ["权重", fmtGB(r.weights) + " GB", `${(r.params / 1e9).toFixed(2)} B 参数`],
+    [cfg.mode === "train" ? "梯度+优化器" : "KV Cache", cfg.mode === "train" ? fmtGB(r.grads + r.opt + r.master) + " GB" : fmtGB(r.kv) + " GB",
+      cfg.mode === "train" ? "含 fp32 master 与 Adam" : `${fmtGB(r.kvPerToken / 1e6)} MB/Token`],
+    ["激活", fmtGB(r.act + r.logits) + " GB", cfg.mode === "train" ? "含 logits 与重算" : "推理缓冲"],
+    ["合计 / 每卡", fmtGB(r.total) + " GB", `可用 ${fmtGB(r.capacity)} GB`]
+  ];
+  $("metrics").innerHTML = metrics.map(([k, v, s]) =>
+    `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+  const parts = [
+    ["权重", r.weights, "#2b6cb0"],
+    ["梯度", r.grads, "#6b46c1"],
+    ["优化器", r.opt + r.master, "#805ad5"],
+    ["激活", r.act, "#2f855a"],
+    ["logits", r.logits, "#38a169"],
+    ["KV", r.kv, "#c05621"],
+    ["预留", r.ws, "#a0aec0"]
+  ].filter((p) => p[1] > 0.001);
+  const sum = parts.reduce((s, p) => s + p[1], 0);
+  $("bar").innerHTML = parts.map(([n, v, c]) =>
+    `<div style="width:${(v / sum * 100).toFixed(2)}%;background:${c}" title="${n} ${v.toFixed(2)} GB">${(v / sum > 0.08) ? n : ""}</div>`).join("");
+  $("legend").innerHTML = parts.map(([n, v, c]) =>
+    `<span><i style="background:${c}"></i>${n} ${v.toFixed(2)} GB</span>`).join("");
+
+  // 训练是算力受限（6ND），推理才用 decode 的 roofline 工作点判定带宽/算力
+  const shown = cfg.mode === "train" ? (r.fits ? "算力" : "显存") : r.bottleneck;
+  const isMem = !r.fits;
+  const isBw = shown === "带宽";
+  const isComp = shown === "算力";
+  $("badges").innerHTML =
+    `<span class="badge b-mem ${isMem ? "" : "off"}">显存${isMem ? "受限" : "够用"}</span>` +
+    `<span class="badge b-bw ${isBw ? "" : "off"}">带宽受限</span>` +
+    `<span class="badge b-comp ${isComp ? "" : "off"}">算力受限</span>`;
+
+  $("capacityLine").textContent =
+    `瓶颈判定：${shown}（${cfg.mode === "train" ? "训练按 6ND 记为算力侧" : "由 decode 的 AI 与 I* 比较得出"}）。` +
+    `可用显存 = 标称 ${cfg.vram} GB × 90% = ${r.capacity.toFixed(2)} GB；工作集含 ${(r.ws / Math.max(r.total - r.ws, 1e-9) * 100).toFixed(0)}% 的临时张量与碎片预留。`;
+
+  $("explain").innerHTML = r.explain.map((t) => `<li>${t}</li>`).join("");
+
+  const ckptOn = String(cfg.ckpt) === "1";
+  const assumptions = cfg.mode === "train" ? [
+    `激活：34·B·T·L·d 字节，随层数 L 线性增长${ckptOn ? "，梯度检查点开启后再 ×0.35" : "（未开重算，各层激活全存）"}。`,
+    "静态：16 B/参数 = bf16 权重 2 + bf16 梯度 2 + fp32 master 4 + Adam m/v 8。",
+    `并行：TP=${cfg.tp}、PP=${cfg.pp}，ZeRO-${cfg.zero} 在 DP=${cfg.dp} 上切分优化器/梯度/参数。`,
+    "瓶颈：训练按 6ND 记在算力侧；显存放不下时显存优先。",
+  ] : [
+    "激活：2·B·T·d·bytes（两个工作缓冲）。推理逐层执行、缓冲复用，不乘层数 L。",
+    `KV：2·L·n_kv·d_h·kv_bytes × T × B，TP 按 KV 头切分。`,
+    "静态：只有权重（按精度 w_bytes），没有梯度与优化器状态。",
+    "瓶颈：按 decode 的 AI 与 I* 比较判定带宽/算力；显存放不下时显存优先。",
+  ];
+  $("assumptions").innerHTML = assumptions.map((t) => `<li>${t}</li>`).join("");
+
+  const N = r.params, T = +cfg.seq, B = +cfg.batch, tp = Math.max(1, +cfg.tp);
+  const dp = Math.max(1, +cfg.dp), peak = +cfg.peak, mfu = +cfg.mfu || 0.35;
+  const flopsStep = 6 * N * B * T / tp;
+  const tStep = flopsStep / (peak * 1e12 * mfu);
+  const trainRows = [
+    ["单步训练 FLOPs", (flopsStep / 1e12).toFixed(2) + " TFLOP", "6ND；前向 2 + 反向 4，按 TP 切分"],
+    ["单步计算时间", (tStep * 1000).toFixed(1) + " ms", `峰值 ${peak} TFLOPS × MFU ${mfu}`],
+    ["训练吞吐", (B * T / tStep).toFixed(0) + " token/s", `${B} × ${T} Token / 步`],
+    ["DP 梯度 AllReduce", dp > 1 ? (2 * (dp - 1) / dp * N * 2 / GB).toFixed(2) + " GB/步" : "—",
+      dp > 1 ? `2(N−1)/N · Ψ · 2 B，DP=${dp}` : "单卡无梯度同步"],
+    ["Roofline 拐点 I*", r.iStar.toFixed(1) + " FLOP/B", `峰值 ${peak} TFLOPS ÷ 带宽 ${cfg.bw} GB/s`],
+  ];
+  const inferRows = [
+    ["Prefill 延迟（TTFT）", (r.tPrefill * 1000).toFixed(2) + " ms", `AI=${r.aiPrefill.toFixed(1)}，${r.aiPrefill < r.iStar ? "带宽" : "算力"}侧工作点`],
+    ["Decode 单步（TPOT）", (r.tDecode * 1000).toFixed(2) + " ms", `AI=${r.aiDecode.toFixed(1)}，读一遍权重与 KV`],
+    ["Decode 吞吐", r.throughput.toFixed(1) + " token/s", `batch=${cfg.batch}，每步 ${cfg.batch} 个 Token`],
+    ["端到端（prefill+decode）", r.e2e.toFixed(2) + " s", `生成 ${cfg.genTokens} 个 Token`],
+    ["Roofline 拐点 I*", r.iStar.toFixed(1) + " FLOP/B", `峰值 ${cfg.peak} TFLOPS ÷ 带宽 ${cfg.bw} GB/s`],
+    ["单请求 KV", (r.kvPerReq / GB).toFixed(3) + " GB", `T=${cfg.seq}，${fmtGB(r.kvPerToken / 1e6)} MB/Token`],
+    ["剩余可加并发", r.maxReq === null ? "—" : r.maxReq + " 路", "在不超 90% 显存的前提下"]
+  ];
+  const rows = cfg.mode === "train" ? trainRows : inferRows;
+  $("perf").querySelector("tbody").innerHTML = rows.map(([a, b, c]) =>
+    `<tr><td>${a}</td><td class="num"><b>${b}</b></td><td>${c}</td></tr>`).join("");
+}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  Object.entries(p).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  render();
+}
+function applyGpu(name) {
+  const g = GPUS[name];
+  if (!g) return;
+  $("vram").value = g.vram; $("peak").value = g.peak; $("bw").value = g.bw;
+  render();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  IDS.forEach((id) => { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  $("gpu").addEventListener("change", (e) => applyGpu(e.target.value));
+  document.querySelectorAll("[data-preset]").forEach((btn) =>
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
+  render();
+});
+</script>
+</body>
+</html>

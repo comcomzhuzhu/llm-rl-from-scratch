@@ -1,0 +1,7 @@
+$ python -m llm.scratch.common
+exit=0  elapsed=0.19s
+
+--- stdout ---
+common.py 自检通过：logsumexp / softmax / log_softmax / 掩码 ✓
+
+--- stderr ---

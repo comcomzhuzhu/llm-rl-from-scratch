@@ -1,0 +1,15 @@
+$ python -m llm.scratch.transformer_block
+exit=0  elapsed=0.24s
+
+--- stdout ---
+  前向：ids (1, 8) → logits (1, 8, 64)
+  等价性：全量 vs 增量 最大误差 = 2.50e-16
+  相对位置不变性：整段平移 5 位后 logits 完全一致 ✓
+  生成：[30, 62, 21, 50, 18, 6]
+  EOS 提前停止：生成长度 1
+  参数量：实际 24672 vs 估算 24672（差 0.0%）
+  d=4096 n_heads=32 n_kv=32 L=8 → 2233.04M ≈ 2.23B
+  d=4096 n_heads=32 n_kv=8 L=8 → 2031.72M ≈ 2.03B
+transformer_block.py 自检通过：Block 组装 / KV Cache 等价性 / 生成 ✓
+
+--- stderr ---

@@ -1,0 +1,7 @@
+$ python -m llm.scratch.activations
+exit=0  elapsed=0.22s
+
+--- stdout ---
+activations.py 自检通过：ReLU / GELU / SiLU / GLU / SwiGLU ✓
+
+--- stderr ---

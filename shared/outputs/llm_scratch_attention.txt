@@ -1,0 +1,14 @@
+$ python -m llm.scratch.attention
+exit=0  elapsed=0.21s
+
+--- stdout ---
+  MHA  n_kv=4  KV 参数  2048  输出 (2, 6, 32)
+  MQA  n_kv=1  KV 参数   512  输出 (2, 6, 32)
+  GQA  n_kv=2  KV 参数  1024  输出 (2, 6, 32)
+  KV Cache: Llama2-7B 风格 T=4096 → 0.50 GiB
+  等价性检查：全量 vs 增量 最大误差 = 6.94e-18
+  相对位置不变性：整段平移 4 位后 最大误差 = 0.00e+00
+  MLA: 每层 KV 维度 8 + 16 vs MHA 64
+attention.py 自检通过：MHA / MQA / GQA / MLA / KV Cache ✓
+
+--- stderr ---

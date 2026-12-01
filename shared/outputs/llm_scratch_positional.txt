@@ -1,0 +1,7 @@
+$ python -m llm.scratch.positional
+exit=0  elapsed=0.22s
+
+--- stdout ---
+positional.py 自检通过：正余弦 / 可学习 / RoPE / ALiBi ✓
+
+--- stderr ---

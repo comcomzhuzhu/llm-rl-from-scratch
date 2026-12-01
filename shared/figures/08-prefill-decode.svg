@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568"/></marker><marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0"/></marker></defs>
+<rect width="980" height="560" fill="#ffffff"/>
+<text x="40" y="44" font-size="24" fill="#1a202c" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">推理服务化：prefill 与 decode 是两种不同的工作点</text>
+<text x="40" y="70" font-size="13" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">prefill 一次并行处理整段 prompt（算力受限）；decode 每步只出 1 个 Token（带宽受限）</text>
+<rect x="40" y="100" width="420" height="200" rx="8" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="60" y="132" font-size="16" fill="#c05621" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">Prefill（预填充）</text>
+<text x="60" y="164" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 一次性把 prompt 的 T 个 Token 全部前向</text>
+<text x="60" y="188" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 矩阵乘规模大，AI 高 → 算力受限</text>
+<text x="60" y="212" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 产出首个 Token，决定 TTFT</text>
+<text x="60" y="236" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• FLOPs ≈ 2ΨT + 4LdT²</text>
+<rect x="80" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<rect x="140" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<rect x="200" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<rect x="260" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<rect x="320" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<rect x="380" y="250" width="52" height="14" rx="3" fill="#c05621" stroke="#c05621" stroke-width="1.2" opacity="0.75"/>
+<text x="80" y="288" font-size="11" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">所有 Token 并行</text>
+<rect x="520" y="100" width="420" height="200" rx="8" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" opacity="1.0"/>
+<text x="540" y="132" font-size="16" fill="#2f855a" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">Decode（逐 Token）</text>
+<text x="540" y="164" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 每步只处理 1 个新 Token，但读完整历史 KV</text>
+<text x="540" y="188" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 权重每步读一遍 → 带宽受限</text>
+<text x="540" y="212" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 决定 TPOT（每 Token 延迟）</text>
+<text x="540" y="236" font-size="12.5" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">• 字节 ≈ Ψ·w + KV(ctx)</text>
+<rect x="560" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.35"/>
+<rect x="620" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.44999999999999996"/>
+<rect x="680" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.55"/>
+<rect x="740" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.65"/>
+<rect x="800" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.75"/>
+<rect x="860" y="250" width="40" height="14" rx="3" fill="#2f855a" stroke="#2f855a" stroke-width="1.2" opacity="0.85"/>
+<text x="560" y="288" font-size="11" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">一次一个，依赖前一步</text>
+<line x1="460" y1="200" x2="520" y2="200" stroke="#4a5568" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="490" y="190" font-size="11" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">KV Cache</text>
+<rect x="40" y="350" width="900" height="170" rx="8" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.2" opacity="1.0"/>
+<text x="60" y="382" font-size="15" fill="#1a202c" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">PD 分离（Prefill/Decode Disaggregation）</text>
+<rect x="80" y="404" width="210" height="76" rx="10" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="185.0" y="430.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">Prefill 池</text>
+<text x="185.0" y="446.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">大 batch、短时高算力</text>
+<text x="185.0" y="463.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">优化 TTFT</text>
+<rect x="380" y="404" width="210" height="76" rx="10" fill="#fffff0" stroke="#b7791f" stroke-width="1.2" opacity="1.0"/>
+<text x="485.0" y="430.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">KV 传输</text>
+<text x="485.0" y="446.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">RDMA / NVLink</text>
+<text x="485.0" y="463.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">只传 KV，不传权重</text>
+<rect x="680" y="404" width="210" height="76" rx="10" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" opacity="1.0"/>
+<text x="785.0" y="430.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">Decode 池</text>
+<text x="785.0" y="446.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">长驻、低算力</text>
+<text x="785.0" y="463.0" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">优化 TPOT</text>
+<line x1="290" y1="442" x2="380" y2="442" stroke="#4a5568" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="590" y1="442" x2="680" y2="442" stroke="#4a5568" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="510" y="506" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">收益来自两段各自挑到合适的工作点；KV 传输与调度是新增成本。</text>
+</svg>

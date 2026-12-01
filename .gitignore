@@ -1,0 +1,58 @@
+# ---- 模型权重与训练产物：一律不进仓库 ----
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.arrow
+*.ckpt
+*.onnx
+*.gguf
+checkpoints/
+weights/
+models/
+
+# ---- 密钥与本地配置 ----
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
+# ---- 日志与调试 ----
+*.log
+debug.log
+logs/
+runs/*/events.out.tfevents.*
+wandb/
+
+# ---- 虚拟环境与缓存 ----
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.cache/
+*.egg-info/
+
+# ---- 数据 ----
+data/
+datasets/
+*.arrow
+*.parquet
+*.sqlite
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ---- 保留：示例的真实运行输出（文本）与图 ----
+!shared/figures/**
+!shared/outputs/**
+!llm/runs/**
+!rl/runs/**

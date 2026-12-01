@@ -1,0 +1,12 @@
+# 核心示例只需要 numpy + matplotlib
+numpy>=1.24
+matplotlib>=3.7
+
+# notebook（可选，用于重新执行 llm/notebooks 与 rlhf/notebooks）
+nbformat>=5.7
+nbclient>=0.7
+ipykernel>=6.20
+
+# torch GRPO 示例（可选）：
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# grpo_qwen.py 还需要 transformers / peft，并自行准备 Qwen 权重（仓库不含权重）

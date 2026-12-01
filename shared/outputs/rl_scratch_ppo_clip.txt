@@ -1,0 +1,14 @@
+$ python -m rl.scratch.ppo_clip
+exit=0  elapsed=0.20s
+
+--- stdout ---
+ε=0.2, p_old=0.5, r(θ)=sigmoid(θ)/p_old
+  解析 vs 数值梯度最大误差：1.40e-10
+  A>0, θ=2 (r=1.762 > 1.2)：clip 梯度=0.0000，max 版本=0.2100
+  A<0, θ=-2 (r=0.238 < 0.8)：clip 梯度=0.0000，max 版本=-0.2100
+  同一点 θ=2：KL 惩罚目标梯度=-0.1708（clip 为 0）
+  θ=0.2（r=1.100，域内）：clip 梯度=0.4950，KL 目标梯度=0.4452
+
+ppo_clip.py 自检通过：梯度正确、信任域外梯度为 0、clip 与 KL 惩罚互相独立
+
+--- stderr ---

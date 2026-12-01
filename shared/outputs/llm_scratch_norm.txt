@@ -1,0 +1,8 @@
+$ python -m llm.scratch.norm
+exit=0  elapsed=0.21s
+
+--- stdout ---
+  12 层后的方向导数： Pre-Norm 2.0000  Post-Norm 0.0000
+norm.py 自检通过：LayerNorm / RMSNorm / Pre-Post-Norm ✓
+
+--- stderr ---

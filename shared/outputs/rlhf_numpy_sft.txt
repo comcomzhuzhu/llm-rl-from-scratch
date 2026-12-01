@@ -1,0 +1,17 @@
+$ python -m rlhf.numpy.sft
+exit=0  elapsed=0.29s
+
+--- stdout ---
+SFT（只对回答段计损失）
+  监督样本数 = 12（prompt 段被 mask 掉）
+  训练损失   = 0.0027
+  回答段准确率 = 100.0%
+  prompt 段准确率 = 0.0%（不监督，本来就不该看）
+
+对照（prompt 段一起训练）
+  样本数 = 28
+  回答段准确率 = 100.0%，prompt 段准确率 = 100.0%
+
+结论：mask 不是省算力，而是告诉模型「哪些 Token 才是我要你学的分布」。
+
+--- stderr ---

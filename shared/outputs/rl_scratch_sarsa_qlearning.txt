@@ -1,0 +1,22 @@
+$ python -m rl.scratch.sarsa_qlearning
+exit=0  elapsed=0.42s
+
+--- stdout ---
+Q-learning 策略（^v<>，S 起点，G 终点，~ 悬崖）：
+> < > > > > > > > v > v
+> < > > v > > > > v v v
+> > > > > > > > > > > v
+S ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ G
+
+  Q-learning 贪心路径：13 步，回报 -13
+SARSA 策略：
+> > > > > > > > > > > v
+^ ^ ^ ^ ^ ^ > ^ ^ > > v
+^ ^ ^ ^ ^ > ^ ^ > ^ > v
+S ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ G
+
+  SARSA 贪心路径：17 步，回报 -17
+
+sarsa_qlearning.py 自检通过：更新式手算、Q-learning 最优贴崖、SARSA 绕远安全路径
+
+--- stderr ---

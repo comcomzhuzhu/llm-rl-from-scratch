@@ -1,0 +1,26 @@
+$ python -m llm.scratch.autograd
+exit=0  elapsed=0.22s
+
+--- stdout ---
+1. 标量链式法则：∂z/∂x = y+1 = 5, ∂z/∂y = x = 3 ✓
+2. 矩阵乘反向：∂L/∂A 与解析解误差 0.0e+00 ✓
+2b. 批量矩阵乘：[2,5,4]@[4,3] → W.grad 形状 (4, 3) ✓
+3. softmax+CE 梯度 = p − onehot：误差 1.7e-16，loss = 6.6076 ✓
+4. LayerNorm 反向 vs 数值梯度：相对误差 4.9e-09 ✓
+4b. sum(LayerNorm(x)) 的梯度恒为 0（常数方向被投影掉）✓
+5.q 注意力梯度（带因果掩码）：相对误差 4.7e-08 ✓
+5.k 注意力梯度（带因果掩码）：相对误差 1.8e-07 ✓
+5.v 注意力梯度（带因果掩码）：相对误差 2.5e-09 ✓
+6. embedding 重复 ID 梯度累加（id=1 出现两次 → 梯度 2）✓
+7. 计算图（顶点为 loss，缩进表示子节点）：
+           mul  shape=()           grad=✓
+             add  shape=()           grad=✓
+               mul  shape=()           grad=✓
+                leaf  shape=()           grad=✓
+                leaf  shape=()           grad=✓
+              leaf  shape=()           grad=✓
+            leaf  shape=()           grad=✓
+
+autograd.py 自检通过：链式法则 / matmul / softmax+CE / LayerNorm / 注意力 / embedding ✓
+
+--- stderr ---

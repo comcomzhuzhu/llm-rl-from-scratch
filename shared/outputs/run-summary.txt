@@ -1,0 +1,43 @@
+一键运行汇总
+时间：2026-12-01 20:14:52
+Python：3.13.13
+示例：37/37 通过；图：OK；计算器校验：OK
+
+module                                  结果          秒  最后一行输出
+llm.scratch.common                      PASS     0.19  common.py 自检通过：logsumexp / softmax / log_softmax / 掩码 ✓
+llm.scratch.tokenizer_demo              PASS     0.19  tokenizer_demo.py 自检通过：BPE 训练 / 编码 / 解码 ✓
+llm.scratch.tensor_strides              PASS     0.19  tensor_strides.py 自检通过：stride / 三维排布 / 三种归约 / 视图 vs 新内存 / 一 buffer 多形状 / 切片 offset ✓
+llm.scratch.matrix_products             PASS     0.22  matrix_products.py 自检通过：内积 / 外积 / GEMM / Hadamard / Frobenius / bmm / RoPE 两版等价 ✓
+llm.scratch.activations                 PASS     0.22  activations.py 自检通过：ReLU / GELU / SiLU / GLU / SwiGLU ✓
+llm.scratch.norm                        PASS     0.21  norm.py 自检通过：LayerNorm / RMSNorm / Pre-Post-Norm ✓
+llm.scratch.positional                  PASS     0.22  positional.py 自检通过：正余弦 / 可学习 / RoPE / ALiBi ✓
+llm.scratch.attention                   PASS     0.21  attention.py 自检通过：MHA / MQA / GQA / MLA / KV Cache ✓
+llm.scratch.ffn                         PASS     0.23  ffn.py 自检通过：FFN / SwiGLU / MoE 路由 ✓
+llm.scratch.transformer_block           PASS     0.24  transformer_block.py 自检通过：Block 组装 / KV Cache 等价性 / 生成 ✓
+llm.scratch.sampling                    PASS     0.29  sampling.py 自检通过：贪心 / Beam / 温度 / Top-K / Top-P / Min-P / DPO ✓
+llm.scratch.autograd                    PASS     0.22  autograd.py 自检通过：链式法则 / matmul / softmax+CE / LayerNorm / 注意力 / embedding ✓
+llm.scratch.training_loop               PASS     1.94  training_loop.py 自检通过：前向组装 / 反向传播 / AdamW / 梯度裁剪 / 学习率调度 / 生成 ✓
+llm.scratch.paged_kv_sim                PASS     0.26  全部断言通过：block_table 映射 / 碎片率 / 前缀共享 / COW / attention 等价 / 块池耗尽
+llm.scratch.flash_decoding_sim          PASS     0.22  全部断言通过：单段退化 / 多段精确 / 归约顺序无关 / 空段去重 / 分页等价 / 查表次数 / 算术强度 / 段数判据 / 换底数 / 平移不变 / 结合律 / 缩放即换底数
+llm.scratch.quant_hessian_demo          PASS     0.23  GPTQ 二阶信息自检通过：系数身份 / 条件方差 / 退化判据 / damp / 成本账 ✓
+llm.scratch.inference_ledger            PASS     0.26  推理账本自检通过：prefill/decode 判据 / KV 增长 / 混合架构 / 单卡容量 / 延迟拆解 ✓
+llm.scratch.optimization_ledger         PASS     0.27       单步 218.2 ms（计算 189.8 + 通信 28.4）
+llm.scratch.verify_infer_ops            PASS     0.32  推理侧四项验证通过：误差上界 / E=(1-a^(k+1))/(1-a) / S=(E+1)/(k*gamma+1) / 读权重 k/N_e ✓
+llm.scratch.verify_train_ops            PASS     0.37  训练侧四项验证通过：E4M3=448 / eps=2^-(m+1) / SP 复制项 1/t / RS+AG=AllReduce / EF 恒等式 ✓
+rl.scratch.common                       PASS     0.21  （示例：随机策略下从状态 5 出发的 Q=0 贪心动作 -> 向右）
+rl.scratch.dp_gridworld                 PASS     0.23  dp_gridworld.py 自检通过：策略评估、策略迭代、值迭代、贝尔曼最优性残差
+rl.scratch.sarsa_qlearning              PASS     0.42  sarsa_qlearning.py 自检通过：更新式手算、Q-learning 最优贴崖、SARSA 绕远安全路径
+rl.scratch.td_lambda                    PASS     0.30  td_lambda.py 自检通过：λ-return 恒等式、λ=0/1 端点、后向迹≡前向视图、TD 优于 MC
+rl.scratch.linear_fa_divergence         PASS     1.75  linear_fa_divergence.py 自检通过：期望更新精确、off-policy 发散、去掉自举即收敛
+rl.scratch.policy_gradient              PASS     0.27  policy_gradient.py 自检通过：精确梯度一致、基线无偏且降方差、收敛到最优臂
+rl.scratch.gae                          PASS     0.21  gae.py 自检通过：递推≡展开、λ=0 退化为 TD 误差、λ=1 退化为 MC 优势、n 步截断正确
+rl.scratch.ppo_clip                     PASS     0.20  ppo_clip.py 自检通过：梯度正确、信任域外梯度为 0、clip 与 KL 惩罚互相独立
+rl.scratch.sac_soft_bellman             PASS     0.23  sac_soft_bellman.py 自检通过：软贝尔曼方程、两式一致、α 两端极限、熵单调
+rl.scratch.dpo_grpo                     PASS     0.20  dpo_grpo.py 自检通过：DPO 闭式解与 Z 消去、梯度正确、GRPO 归一化不变性、RLOO 无偏
+rlhf.numpy.sft                          PASS     0.29  结论：mask 不是省算力，而是告诉模型「哪些 Token 才是我要你学的分布」。
+rlhf.numpy.reward_model                 PASS     0.21        77% 不是 bug，而是 σ 噪声标签下约 82% 上限的必然结果。
+rlhf.numpy.ppo                          PASS     1.13  PPO 自检通过：裁剪目标、优势归一化、自适应 KL、熵奖励、策略收敛
+rlhf.numpy.dpo                          PASS     0.91  DPO 自检通过：闭式解、Z 消去、梯度、偏好准确率提升
+rlhf.numpy.grpo                         PASS     0.52  GRPO 自检通过：组内归一化、零方差跳过、KL 约束、可验证奖励收敛
+rlhf.torch_grpo.grpo_bandit             PASS     4.67  grpo_bandit.py 自检通过：采样→组内优势→ratio/clip 更新链路，奖励从随机水平升到接近满分，clip 确实被触发
+rlhf.torch_grpo.grpo_char_lm            PASS    11.05  grpo_char_lm.py 自检通过：自回归采样→completion 掩码→token 级 log π→组内优势→ratio/clip 更新，exact match 从随机水

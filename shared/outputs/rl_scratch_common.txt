@@ -1,0 +1,8 @@
+$ python -m rl.scratch.common
+exit=0  elapsed=0.21s
+
+--- stdout ---
+common.py 自检通过：GridWorld4x4 转移、终止态、随机/贪心策略、随机种子一致性
+（示例：随机策略下从状态 5 出发的 Q=0 贪心动作 -> 向右）
+
+--- stderr ---

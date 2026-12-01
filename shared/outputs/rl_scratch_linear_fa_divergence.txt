@@ -1,0 +1,18 @@
+$ python -m rl.scratch.linear_fa_divergence
+exit=0  elapsed=1.75s
+
+--- stdout ---
+Baird 反例：7 状态 / 8 特征 / 奖励恒 0 / γ=0.99 / α=0.01 / 非零初值
+  step        ||w||
+      0          10.05
+   1000          10.94
+   2000          68.29
+   3000         194.21
+   4000         627.93
+   4999        1769.70
+  -> off-policy 半梯度 TD：||w|| 10.05 -> 1769.7（发散）
+  -> γ=0（去掉自举）  ：||w|| 10.05 -> 6.36，max|V|=4.3e-09（有界，V→0）
+
+linear_fa_divergence.py 自检通过：期望更新精确、off-policy 发散、去掉自举即收敛
+
+--- stderr ---

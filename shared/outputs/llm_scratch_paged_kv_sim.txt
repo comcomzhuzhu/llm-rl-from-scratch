@@ -1,0 +1,13 @@
+$ python -m llm.scratch.paged_kv_sim
+exit=0  elapsed=0.26s
+
+--- stdout ---
+[1] 100 token -> 7 块, block_table[:3]=[63, 62, 61], slot(40)=984 (≠40)
+[2] 连续利用率=31.7%  分页利用率=99.4%  分页块数=327 浪费=32 token
+[3] 前缀命中 32 块, ref_cnt=2, 命中率=100%
+[4] COW 次数=1, 尾块前 4 个 Token 与原块一致
+[5] 分页/稠密 attention 最大误差=0.00e+00
+[6] 块池耗尽 -> block pool exhausted: 需要抢占（recompute/swap）
+全部断言通过：block_table 映射 / 碎片率 / 前缀共享 / COW / attention 等价 / 块池耗尽
+
+--- stderr ---

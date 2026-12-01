@@ -1,0 +1,9 @@
+$ python -m llm.scratch.matrix_products
+exit=0  elapsed=0.22s
+
+--- stdout ---
+RoPE 两种实现最大偏差：0.00e+00（两者用同一批 cos/sin，本例逐位相同；换 float32 会出现 1e-7 级差异）
+d_h=128：旋转矩阵 2d²=32768 FLOPs | Hadamard 展开 3d=384 FLOPs | 比值 85x
+matrix_products.py 自检通过：内积 / 外积 / GEMM / Hadamard / Frobenius / bmm / RoPE 两版等价 ✓
+
+--- stderr ---

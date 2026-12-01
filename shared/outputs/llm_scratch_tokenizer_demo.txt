@@ -1,0 +1,34 @@
+$ python -m llm.scratch.tokenizer_demo
+exit=0  elapsed=0.19s
+
+--- stdout ---
+── 英文语料：BPE 学会把常见词片段合成一个 Token ──
+  merge  1: 'w' + 'e' → 'we'   (freq 9)
+  merge  2: 'n' + 'e' → 'ne'   (freq 8)
+  merge  3: 'l' + 'o' → 'lo'   (freq 8)
+  merge  4: 'r' + '</w>' → 'r</w>'   (freq 7)
+  merge  5: 't' + '</w>' → 't</w>'   (freq 6)
+  merge  6: 's' + 't</w>' → 'st</w>'   (freq 6)
+  merge  7: 'we' + 'st</w>' → 'west</w>'   (freq 5)
+  merge  8: 'w' + 'i' → 'wi'   (freq 5)
+  merge  9: 'wi' + 'd' → 'wid'   (freq 5)
+  merge 10: 'wid' + 'e' → 'wide'   (freq 5)
+  merge 11: 'w' + '</w>' → 'w</w>'   (freq 5)
+  merge 12: 'we' + 'r</w>' → 'wer</w>'   (freq 4)
+  'lowest newer' → ['lo', 'west</w>', 'ne', 'wer</w>']  (4 个 Token)
+  罕见词 'zzz' → ['z', 'z', 'z', '</w>']
+  学到的词表（25 个）：['/', '<', '>', 'd', 'e', 'i', 'l', 'lo'] ...
+
+── 中文语料：BPE 会把高频词固化成单个 Token ──
+  学到 20 条合并规则：[('部', '署'), ('部署', '</w>'), ('模', '型'), ('模型', '</w>'), ('大', '模型</w>'), ('齐', '</w>')] ...
+  '大模型 微调 部署' → ['大模型</w>', '微调</w>', '部署</w>']
+
+── 合并次数与压缩率的关系 ──
+  merges= 0 → 平均 5.95 Token/词
+  merges= 4 → 平均 4.43 Token/词
+  merges= 8 → 平均 3.38 Token/词
+  merges=16 → 平均 1.86 Token/词
+
+tokenizer_demo.py 自检通过：BPE 训练 / 编码 / 解码 ✓
+
+--- stderr ---

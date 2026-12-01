@@ -1,0 +1,8 @@
+$ python -m llm.scratch.sampling
+exit=0  elapsed=0.29s
+
+--- stdout ---
+  DPO: 正确偏好对 loss=0.598 acc=1.0, 反向 loss=0.798 acc=0.0
+sampling.py 自检通过：贪心 / Beam / 温度 / Top-K / Top-P / Min-P / DPO ✓
+
+--- stderr ---

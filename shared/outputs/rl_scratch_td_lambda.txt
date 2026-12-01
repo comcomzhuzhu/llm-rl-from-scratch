@@ -1,0 +1,13 @@
+$ python -m rl.scratch.td_lambda
+exit=0  elapsed=0.30s
+
+--- stdout ---
+19 状态随机游走，200 回合，α=0.1，γ=1（真实 v(s)=s/20）
+  MC         RMSE = 0.1935
+  TD(0)      RMSE = 0.1171
+  n=3        RMSE = 0.0317
+  TD(λ=0.9)  RMSE = 0.0492
+
+td_lambda.py 自检通过：λ-return 恒等式、λ=0/1 端点、后向迹≡前向视图、TD 优于 MC
+
+--- stderr ---

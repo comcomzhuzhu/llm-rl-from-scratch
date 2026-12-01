@@ -1,0 +1,10 @@
+$ python -m llm.scratch.ffn
+exit=0  elapsed=0.23s
+
+--- stdout ---
+  d=64: 标准 FFN   32768 参数, SwiGLU   32832 参数 (d_ff=171)
+  Block 内 FFN 占比 = 66.7%
+  MoE: 总参数 263.2K, 单 Token 激活 66.2K (25%)
+ffn.py 自检通过：FFN / SwiGLU / MoE 路由 ✓
+
+--- stderr ---

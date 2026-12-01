@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568"/></marker><marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0"/></marker></defs>
+<rect width="960" height="620" fill="#ffffff"/>
+<text x="40" y="44" font-size="24" fill="#1a202c" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">张量形状直觉：同一批数字，四个视角</text>
+<text x="40" y="70" font-size="13" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">从 [B, T, d] 到 [B, H, T, T]，每一步只做切分、转置与广播</text>
+<rect x="60" y="120" width="48" height="90" rx="6" fill="#ebf4ff" stroke="#2b6cb0" stroke-width="1.2" opacity="1.0"/>
+<text x="84.0" y="169.0" font-size="13" fill="#2b6cb0" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">t0</text>
+<rect x="118" y="120" width="48" height="90" rx="6" fill="#ebf4ff" stroke="#2b6cb0" stroke-width="1.2" opacity="1.0"/>
+<text x="142.0" y="169.0" font-size="13" fill="#2b6cb0" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">t1</text>
+<rect x="176" y="120" width="48" height="90" rx="6" fill="#ebf4ff" stroke="#2b6cb0" stroke-width="1.2" opacity="1.0"/>
+<text x="200.0" y="169.0" font-size="13" fill="#2b6cb0" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">t2</text>
+<rect x="234" y="120" width="48" height="90" rx="6" fill="#ebf4ff" stroke="#2b6cb0" stroke-width="1.2" opacity="1.0"/>
+<text x="258.0" y="169.0" font-size="13" fill="#2b6cb0" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">t3</text>
+<text x="280" y="108" font-size="14" fill="#2b6cb0" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">[B, T, d]</text>
+<text x="60" y="240" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">每行是一个 Token 的 d 维向量；</text>
+<text x="60" y="258" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">B 与 T 只决定“有多少行”，</text>
+<text x="60" y="276" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">所有算子都在 d 维上作用。</text>
+<line x1="330" y1="165" x2="380" y2="165" stroke="#4a5568" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="400" y="108" width="150" height="20" rx="6" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="475.0" y="122.0" font-size="13" fill="#c05621" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">head 0: d_h</text>
+<rect x="400" y="134" width="150" height="20" rx="6" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="475.0" y="148.0" font-size="13" fill="#c05621" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">head 1: d_h</text>
+<rect x="400" y="160" width="150" height="20" rx="6" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="475.0" y="174.0" font-size="13" fill="#c05621" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">head 2: d_h</text>
+<rect x="400" y="186" width="150" height="20" rx="6" fill="#fffaf0" stroke="#c05621" stroke-width="1.2" opacity="1.0"/>
+<text x="475.0" y="200.0" font-size="13" fill="#c05621" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">head 3: d_h</text>
+<text x="475" y="92" font-size="14" fill="#c05621" text-anchor="middle" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">[B, H, T, d_h]</text>
+<text x="475" y="240" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">d = H · d_h；GQA 只有 n_kv 组 K/V</text>
+<line x1="580" y1="165" x2="630" y2="165" stroke="#4a5568" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="650" y="110" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="676" y="110" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="702" y="110" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="728" y="110" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="650" y="136" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="676" y="136" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="702" y="136" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="728" y="136" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="650" y="162" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="676" y="162" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="702" y="162" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="728" y="162" width="26" height="26" rx="2" fill="#f7fafc" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="650" y="188" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="676" y="188" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="702" y="188" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<rect x="728" y="188" width="26" height="26" rx="2" fill="#feebc8" stroke="#e2e8f0" stroke-width="0.8" opacity="1.0"/>
+<text x="702" y="92" font-size="14" fill="#b7791f" text-anchor="middle" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">[B, H, T, T]</text>
+<text x="702" y="240" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">下面三角可见（因果掩码）</text>
+<rect x="650" y="330" width="230" height="34" rx="6" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" opacity="1.0"/>
+<text x="765" y="353" font-size="12" fill="#2f855a" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">K cache  [B, n_kv, T_past, d_h]</text>
+<rect x="650" y="372" width="230" height="34" rx="6" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" opacity="1.0"/>
+<text x="765" y="395" font-size="12" fill="#2f855a" text-anchor="middle" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">V cache  [B, n_kv, T_past, d_h]</text>
+<text x="765" y="430" font-size="12" fill="#4a5568" text-anchor="middle" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">decode 每步只追加 1 个位置</text>
+<rect x="60" y="320" width="500" height="210" rx="8" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.2" opacity="1.0"/>
+<text x="84" y="352" font-size="14" fill="#1a202c" text-anchor="start" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">三个最容易写错的形状</text>
+<text x="84" y="384" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">1. GQA 的 K/V 头数是 n_kv，不是 n_heads；repeat_kv 才把它‘借’给 Q 头。</text>
+<text x="84" y="410" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">2. RoPE 作用在最后一维 d_h 上，不是整个 d；按二维对切片旋转。</text>
+<text x="84" y="436" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">3. KV Cache 的 T 是「已生成长度」，每步只写 1 行，不要每步重算全量。</text>
+<text x="84" y="462" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0"></text>
+<text x="84" y="488" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">记住：形状对了，99% 的张量 bug 当场暴露；</text>
+<text x="84" y="514" font-size="12" fill="#4a5568" text-anchor="start" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Source Han Sans SC',sans-serif" opacity="1.0">      剩下 1% 是转置/步长写错，用 tensor_strides.py 验证。</text>
+</svg>

@@ -1,0 +1,15 @@
+$ python -m llm.scratch.tensor_strides
+exit=0  elapsed=0.19s
+
+--- stdout ---
+  1) stride：[(8,660)->(660,1)] [(8,8,8)->(64,8,1)] [(2,4,6,16)->(384,96,16,1)]
+  2) 三维排布：x[3,4,5]=229，最内维 +1 / 中间维 +8 / dim0 +64
+  3) 归约：sum(-1)/(-2)/0 都是 (8,8)，但 [0,0] 分别为 28/224/1792，总和守恒 130816
+  4) 归约输出：新缓冲（shares_memory=False，base=None），改它不影响输入
+  5) 视图/复制：切片与转置共享内存（切片只多 offset=24）；非连续 reshape 会复制
+  5b. 同一 buffer：(8,660) 与 (660,8) 共享内存，只有 stride 不同
+  5c. 切片：shape (3,30)、stride 仍 (690,1)、offset=660 → 视图，不拷贝
+  6) 池化：mean(1) 把 [B,T,d] 压成 [B,d]，即对 token 维求平均
+tensor_strides.py 自检通过：stride / 三维排布 / 三种归约 / 视图 vs 新内存 / 一 buffer 多形状 / 切片 offset ✓
+
+--- stderr ---
