@@ -1,5 +1,7 @@
 # llm-rl-from-scratch
 
+![llm-rl-from-scratch 首屏预览](docs/figures/banner.png)
+
 **手写 LLM 各版本组件 + 从零实现 GRPO 对齐，全部可跑、可复现。**
 
 这个仓库不教你「怎么调库」，而是把 Transformer 从张量形状一路组装到 mini GPT，

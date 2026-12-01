@@ -39,3 +39,17 @@ python -m shared.gen_figures
 
 图 05 的 70B 是脚本内定义的 `ModelSpec`（L=80、d=8192、n_kv=8），
 用于展示量级，不代表某个具体厂商模型。
+
+## README 首屏预览图
+
+`docs/figures/banner.png`（1280×640，社交预览比例）不在上面 15 张之列，由单独的
+`shared/gen_banner.py` 程序生成：纯 matplotlib 图元拼版，无外部素材、无随机量。
+
+```bash
+python shared/gen_banner.py
+```
+
+- 深色底 `#0B1220`；标题用 DejaVu Sans Mono，副标题与命令面板用 Microsoft YaHei；
+- 模块标签 `llm / rl / rlhf / tools` 与命令文本的坐标由 `_mono_width()` 按字号换算，
+  改文案重跑即自动避让，不会重叠；
+- 输出固定 1280×640，README 用相对路径 `docs/figures/banner.png` 引用。
