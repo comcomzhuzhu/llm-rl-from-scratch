@@ -1,0 +1,35 @@
+#!/bin/sh
+# 提交前检查项目记忆骨架：AGENTS.md 行数 / 决策 ID 重复 / decisions 登记 / 相对链接。
+#
+# 启用（每个克隆执行一次）：
+#   git config core.hooksPath .githooks
+# 跳过单次检查：
+#   git commit --no-verify
+#
+# 找不到 Python 时只提示、不阻塞提交；可用 MEMORY_CHECK_PYTHON 指定解释器路径。
+
+set -u
+
+find_python() {
+    if [ -n "${MEMORY_CHECK_PYTHON:-}" ]; then
+        printf '%s' "$MEMORY_CHECK_PYTHON"
+        return 0
+    fi
+    # 先探活再用：Windows 上 PATH 里的 python.exe 可能是应用商店占位符，直接调用会失败。
+    for candidate in python3 python py \
+        "$HOME/miniconda3/python.exe" "$HOME/miniforge3/python.exe"; do
+        if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+PYTHON=$(find_python) || {
+    echo "[pre-commit] 未找到可用的 Python，跳过记忆检查（可设 MEMORY_CHECK_PYTHON 指定解释器）" >&2
+    exit 0
+}
+
+ROOT=$(git rev-parse --show-toplevel)
+exec "$PYTHON" "$ROOT/tools/check_memory.py"
